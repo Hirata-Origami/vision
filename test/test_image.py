@@ -267,6 +267,11 @@ def test_encode_png_errors():
     with pytest.raises(RuntimeError, match="The number of channels should be 1 or 3, got: 5"):
         encode_png(torch.empty((5, 100, 100), dtype=torch.uint8))
 
+    # Zero-sized images must raise instead of crashing the process
+    for shape in [(3, 0, 100), (3, 100, 0), (1, 0, 0)]:
+        with pytest.raises(RuntimeError, match="The image height and width should be greater than 0"):
+            encode_png(torch.empty(shape, dtype=torch.uint8))
+
 
 @pytest.mark.parametrize(
     "img_path",

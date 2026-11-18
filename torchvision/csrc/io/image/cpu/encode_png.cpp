@@ -135,6 +135,15 @@ torch::stable::Tensor encode_png(
   int channels = data.size(0);
   int height = data.size(1);
   int width = data.size(2);
+
+  // Check that the image is not empty: libpng rejects zero-sized dimensions
+  STD_TORCH_CHECK(
+      height > 0 && width > 0,
+      "The image height and width should be greater than 0, got: height=",
+      height,
+      ", width=",
+      width);
+
   input = torch::stable::contiguous(torch::stable::permute(data, {1, 2, 0}));
 
   STD_TORCH_CHECK(
